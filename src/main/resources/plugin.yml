@@ -1,0 +1,19 @@
+name: EventSMP
+version: 1.0.0
+main: pl.eventsmp.EventSmpPlugin
+api-version: '1.21'
+description: Groby, airdropy, bossowie, zlecenia na glowy, sezony - wszystko ustawiane w grze
+commands:
+  esmp:
+    description: Panel admina i komendy EventSMP
+    aliases: [smp]
+  bounty:
+    description: Zlecenia na glowy graczy
+    aliases: [zlecenie, zlecenia]
+permissions:
+  eventsmp.admin:
+    description: Panel admina i komendy administracyjne
+    default: op
+  eventsmp.use:
+    description: Podstawowe komendy dla graczy
+    default: true
