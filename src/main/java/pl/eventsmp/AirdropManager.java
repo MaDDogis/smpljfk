@@ -68,6 +68,7 @@ public class AirdropManager implements Listener {
         if (s == null) return;
         for (String id : s.getKeys(false)) {
             ConfigurationSection c = s.getConfigurationSection(id);
+            if (c == null) continue;
             Drop d = new Drop();
             d.id = id;
             d.world = c.getString("world");
@@ -120,7 +121,7 @@ public class AirdropManager implements Listener {
     public boolean schedule(String table) {
         if (pending != null) return false;
         Location loc = LocationPicker.pick(plugin);
-        if (loc == null) return false;
+        if (loc == null || loc.getWorld() == null) return false;
         FileConfiguration c = plugin.getConfig();
         String t = table != null ? table : c.getString("airdrops.loot-table", "airdrop");
         String shown = LocationPicker.reveal(c.getString("airdrops.reveal-mode", "APPROX"), loc,
@@ -143,16 +144,17 @@ public class AirdropManager implements Listener {
 
     /** Airdrop natychmiast w podanym miejscu. */
     public void spawn(Location loc, String table, String shown) {
+        if (loc == null || loc.getWorld() == null) return;
         FileConfiguration c = plugin.getConfig();
         Material mat = Material.matchMaterial(c.getString("airdrops.block", "CHEST"));
         if (mat == null || !mat.isBlock()) mat = Material.CHEST;
         Block b = loc.getBlock();
         b.setType(mat);
-        if (!(b.getState() instanceof Container cont)) {
+        if (!(b.getState() instanceof Container)) {
             b.setType(Material.CHEST);
             mat = Material.CHEST;
-            cont = (Container) b.getState();
         }
+        Container cont = (Container) b.getState();
         Inventory inv = cont.getInventory();
         List<ItemStack> loot = plugin.loot().roll(table);
         List<Integer> slots = new ArrayList<>();
