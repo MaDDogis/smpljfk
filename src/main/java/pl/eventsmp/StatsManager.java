@@ -33,6 +33,7 @@ public class StatsManager implements Listener {
         LABELS.put("airdrops", "Otwarte airdropy");
         LABELS.put("bounties", "Odebrane zlecenia");
         LABELS.put("crafts", "Wytworzone eventówki");
+        LABELS.put("quests", "Ukończone questy");
     }
 
     private final EventSmpPlugin plugin;

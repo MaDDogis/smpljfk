@@ -16,7 +16,7 @@ public class EventSmpPlugin extends JavaPlugin {
     public static final MiniMessage MM = MiniMessage.miniMessage();
 
     public NamespacedKey keyHolo, keyBoss, keyMinion, keyHeadTarget, keyHeadReward, keyHeadPosters,
-            keyHeadId, keyBoard, keyTracker;
+            keyHeadId, keyBoard, keyTracker, keyNpc;
 
     private Prompts prompts;
     private LogService logs;
@@ -27,6 +27,7 @@ public class EventSmpPlugin extends JavaPlugin {
     private BossManager bosses;
     private BorderManager border;
     private BountyManager bounty;
+    private QuestManager quests;
     private int tickCount = 0;
 
     @Override
@@ -41,6 +42,7 @@ public class EventSmpPlugin extends JavaPlugin {
         keyHeadId = new NamespacedKey(this, "head_id");
         keyBoard = new NamespacedKey(this, "board");
         keyTracker = new NamespacedKey(this, "tracker");
+        keyNpc = new NamespacedKey(this, "npc");
 
         logs = new LogService(this);
         stats = new StatsManager(this);
@@ -50,6 +52,7 @@ public class EventSmpPlugin extends JavaPlugin {
         airdrops = new AirdropManager(this);
         bosses = new BossManager(this);
         bounty = new BountyManager(this);
+        quests = new QuestManager(this);
         prompts = new Prompts(this);
 
         Bukkit.getPluginManager().registerEvents(prompts, this);
@@ -60,6 +63,7 @@ public class EventSmpPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(airdrops, this);
         Bukkit.getPluginManager().registerEvents(bosses, this);
         Bukkit.getPluginManager().registerEvents(bounty, this);
+        Bukkit.getPluginManager().registerEvents(quests, this);
 
         EsmpCommand esmp = new EsmpCommand(this);
         getCommand("esmp").setExecutor(esmp);
@@ -68,10 +72,13 @@ public class EventSmpPlugin extends JavaPlugin {
         getCommand("bounty").setExecutor(bc);
         getCommand("bounty").setTabCompleter(bc);
 
+        getCommand("quests").setExecutor(new QuestCommand(this));
+
         Bukkit.getScheduler().runTaskTimer(this, this::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             stats.save();
             graves.save();
+            quests.saveData();
         }, 6000L, 6000L);
 
         getLogger().info("EventSMP włączony. Panel admina: /esmp admin");
@@ -85,6 +92,7 @@ public class EventSmpPlugin extends JavaPlugin {
             bosses.tick();
             bounty.tick(tickCount);
             stats.tick(tickCount);
+            quests.tick(tickCount);
         } catch (Exception ex) {
             getLogger().warning("Błąd w cyklu: " + ex);
         }
@@ -96,6 +104,7 @@ public class EventSmpPlugin extends JavaPlugin {
         if (graves != null) graves.save();
         if (airdrops != null) airdrops.save();
         if (bounty != null) bounty.save();
+        if (quests != null) quests.saveData();
         if (bosses != null) bosses.shutdown();
     }
 
@@ -103,6 +112,7 @@ public class EventSmpPlugin extends JavaPlugin {
         reloadConfig();
         loot.load();
         bosses.load();
+        quests.load();
     }
 
     // ------------------------------------------------------------ gettery
@@ -116,6 +126,7 @@ public class EventSmpPlugin extends JavaPlugin {
     public BossManager bosses() { return bosses; }
     public BorderManager border() { return border; }
     public BountyManager bounty() { return bounty; }
+    public QuestManager quests() { return quests; }
 
     // ------------------------------------------------------------ wiadomości
 

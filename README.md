@@ -17,3 +17,8 @@ Albo wgraj projekt na GitHub: build robi się sam (Actions -> Artifacts).
 W EventItems, w CraftService.craft() po udanym craftcie dodaj:
     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "esmp hook craft " + p.getName() + " " + d.id + " " + plugin.data().total(d.id));
 (jeśli EventSMP nie jest zainstalowany, komenda po prostu nic nie robi)
+
+## NPC i questy
+`/esmp admin` -> NPC i questy. NPC to własne moby (wieśniak itp.) stawiane tam, gdzie stoisz.
+Typy questów: zabijanie (moby/gracze/bossy), kopanie, oddawanie przedmiotów, wizyta w miejscu.
+Gracze: `/quests` (dziennik), prawy klik na NPC (rozmowa i odbiór nagrody).

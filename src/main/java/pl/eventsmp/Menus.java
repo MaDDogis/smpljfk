@@ -38,6 +38,7 @@ public final class Menus {
         s.add(Settings.open(plugin, ic(Material.PLAYER_HEAD, "<gold><bold>Zlecenia na głowy", "<gray>Nagrody, prowizja, kompas, tablica"), () -> bounty(plugin, p)));
         s.add(Settings.open(plugin, ic(Material.CLOCK, "<gold><bold>Sezon i ranking", "<gray>Start/koniec sezonu, podsumowanie"), () -> season(plugin, p)));
         s.add(Settings.open(plugin, ic(Material.WRITABLE_BOOK, "<gold><bold>Logi i Discord", "<gray>Plik logów i webhook"), () -> logs(plugin, p)));
+        s.add(Settings.open(plugin, ic(Material.VILLAGER_SPAWN_EGG, "<gold><bold>NPC i questy", "<gray>NPC z zadaniami i nagrodami"), () -> QuestGuis.hub(plugin, p)));
         s.add(Settings.action(ic(Material.REDSTONE, "<yellow>Przeładuj z plików", "<gray>config.yml, loot.yml, bosses.yml"), e -> {
             plugin.reload();
             plugin.send(p, "<green>Przeładowano.");
@@ -222,7 +223,7 @@ public final class Menus {
             plugin.getConfig().set("log.webhook", t.equals("-") ? "" : t);
             plugin.saveConfig();
         }, g::reopen)));
-        for (String cat : new String[]{"craft", "bounty", "boss", "airdrop", "grave", "season", "border"}) {
+        for (String cat : new String[]{"craft", "bounty", "boss", "airdrop", "grave", "season", "border", "quest"}) {
             s.add(Settings.cfgToggle(plugin, "log.cat." + cat, "Kategoria: " + cat, "Wysyłaj te zdarzenia"));
         }
         s.add(Settings.action(ic(Material.BELL, "<green>Wyślij test na Discord"), e -> {

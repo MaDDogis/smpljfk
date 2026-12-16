@@ -67,6 +67,9 @@ bounty:
   announce: true
   board-block: LECTERN
 
+quests:
+  max-active: 5
+
 compass:
   enabled: true
   cooldown-seconds: 60
@@ -84,3 +87,4 @@ log:
     grave: true
     season: true
     border: true
+    quest: true

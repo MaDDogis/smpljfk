@@ -176,7 +176,7 @@ public class BountyManager implements Listener {
         p.getInventory().setStorageContents(cont);
     }
 
-    private void giveCurrency(Player p, int amount) {
+    public void giveCurrency(Player p, int amount) {
         Material cur = currency();
         int max = Math.max(1, cur.getMaxStackSize());
         while (amount > 0) {

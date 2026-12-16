@@ -398,7 +398,10 @@ public class BossManager implements Listener {
         }
         for (Map.Entry<UUID, Double> en : ranking) {
             Player p = Bukkit.getPlayer(en.getKey());
-            if (p != null) plugin.stats().add(p, "bosses", 1);
+            if (p != null) {
+                plugin.stats().add(p, "bosses", 1);
+                plugin.quests().onBossKill(p, d.id);
+            }
         }
         plugin.logs().log("boss", "Boss " + Util.stripTags(d.name) + " pokonany. Top: "
                 + (ranking.isEmpty() ? "-" : plugin.stats().name(ranking.get(0).getKey())));

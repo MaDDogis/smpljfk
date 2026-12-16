@@ -35,6 +35,7 @@ public class RankingGui extends AdminGui {
             case "bosses" -> Material.DRAGON_HEAD;
             case "airdrops" -> Material.CHEST;
             case "bounties" -> Material.GOLD_INGOT;
+            case "quests" -> Material.BOOK;
             default -> Material.ANVIL;
         };
     }
