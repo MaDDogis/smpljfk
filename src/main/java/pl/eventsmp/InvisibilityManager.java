@@ -5,6 +5,7 @@ import io.papermc.paper.chat.ChatRenderer;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -68,6 +69,42 @@ public class InvisibilityManager implements Listener {
                 .matchLiteral(name)
                 .replacement(Component.text(name).decorate(TextDecoration.OBFUSCATED))
                 .build());
+    }
+
+    /** Usuwa kliknięcia, podpowiedzi po najechaniu i wstawianie nicku z całej wiadomości. */
+    private static Component clean(Component c) {
+        Component out = c.clickEvent(null).hoverEvent(null).insertion(null);
+        List<Component> kids = new ArrayList<>();
+        for (Component k : out.children()) kids.add(clean(k));
+        out = out.children(kids);
+        if (out instanceof TranslatableComponent t) {
+            List<Component> args = new ArrayList<>();
+            for (net.kyori.adventure.text.TranslationArgument a : t.arguments()) args.add(clean(a.asComponent()));
+            out = t.arguments(args);
+        }
+        return out;
+    }
+
+    private static Component hide(Component c, String name) {
+        return clean(obf(c, name));
+    }
+
+    /** Czy gracz jest teraz niewidzialny (potion). */
+    public boolean isInvisible(Player p) {
+        return plugin.getConfig().getBoolean("invisibility.enabled", true)
+                && (hidden.contains(p.getUniqueId()) || p.hasPotionEffect(PotionEffectType.INVISIBILITY));
+    }
+
+    /** Czy grób tego gracza ma być anonimowy. */
+    public boolean anonGrave(Player p) {
+        return isInvisible(p) && plugin.getConfig().getBoolean("invisibility.anonymous-graves", true);
+    }
+
+    /** Nick do ogłoszeń: zamazany, jeśli gracz jest niewidzialny. */
+    public String label(Player p) {
+        if (isInvisible(p) && plugin.getConfig().getBoolean("invisibility.anonymous-announcements", true))
+            return "<obfuscated>XXXXXXXX</obfuscated>";
+        return p.getName();
     }
 
     private boolean cfg(String key) {
@@ -151,7 +188,7 @@ public class InvisibilityManager implements Listener {
         }
         if (cfg("hide-join-quit") && p.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
             Component m = e.joinMessage();
-            if (m != null) e.joinMessage(obf(m, p.getName()));
+            if (m != null) e.joinMessage(hide(m, p.getName()));
         }
         Bukkit.getScheduler().runTask(plugin, () -> update(p));
     }
@@ -162,7 +199,7 @@ public class InvisibilityManager implements Listener {
         UUID id = p.getUniqueId();
         if (cfg("hide-join-quit") && hidden.contains(id)) {
             Component m = e.quitMessage();
-            if (m != null) e.quitMessage(obf(m, p.getName()));
+            if (m != null) e.quitMessage(hide(m, p.getName()));
         }
         setTag(p, false);
         unlisted.remove(id);
@@ -177,8 +214,8 @@ public class InvisibilityManager implements Listener {
         if (msg == null) return;
         Player victim = e.getEntity();
         Player killer = victim.getKiller();
-        if (hidden.contains(victim.getUniqueId())) msg = obf(msg, victim.getName());
-        if (killer != null && hidden.contains(killer.getUniqueId())) msg = obf(msg, killer.getName());
+        if (isInvisible(victim)) msg = hide(msg, victim.getName());
+        if (killer != null && isInvisible(killer)) msg = hide(msg, killer.getName());
         e.deathMessage(msg);
     }
 

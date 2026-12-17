@@ -79,6 +79,8 @@ invisibility:
   obfuscate-death: true       # nick zamazany w komunikatach o śmierci
   obfuscate-chat: true        # nick zamazany na czacie
   hide-join-quit: true        # nick zamazany przy wejściu/wyjściu
+  anonymous-graves: true      # grób niewidzialnego nie pokazuje nicku
+  anonymous-announcements: true  # ogłoszenia (airdrop, zlecenia, boss) bez nicku
 
 compass:
   enabled: true

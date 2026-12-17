@@ -235,7 +235,7 @@ public class BountyManager implements Listener {
         plugin.send(poster, "<green>Zlecenie wystawione. Wpłacono <white>" + amount + "<green>, prowizja <white>"
                 + Util.num(fee) + "%<green>, nagroda: <white>" + credited + " " + cur.name() + "<green>.");
         if (c.getBoolean("bounty.announce", true)) {
-            plugin.broadcast("<gold>💰 <white>" + poster.getName() + "<yellow> wystawił zlecenie na <white>" + name
+            plugin.broadcast("<gold>💰 <white>" + plugin.invis().label(poster) + "<yellow> wystawił zlecenie na <white>" + name
                     + "<yellow>! Łączna nagroda: <gold>" + total(t.getUniqueId()) + " " + cur.name());
         }
         plugin.logs().log("bounty", poster.getName() + " wystawił zlecenie na " + name + ": " + credited + " " + cur.name()
@@ -308,7 +308,7 @@ public class BountyManager implements Listener {
                 long days = c.getLong("bounty.streak-expire-days", 3);
                 addContract(killer.getUniqueId(), killer.getName(), null, "SERWER", reward,
                         days > 0 ? now + days * 86400000L : 0);
-                plugin.broadcast("<red>🔥 <white>" + killer.getName() + "<yellow> ma już <white>" + s
+                plugin.broadcast("<red>🔥 <white>" + plugin.invis().label(killer) + "<yellow> ma już <white>" + s
                         + "<yellow> zabójstw z rzędu! Serwer wystawił na niego zlecenie: <gold>" + reward + " " + currency().name());
                 plugin.logs().log("bounty", "Seria " + s + " zabójstw: " + killer.getName() + " – zlecenie serwera " + reward);
             }
@@ -354,7 +354,7 @@ public class BountyManager implements Listener {
         item.setCustomNameVisible(true);
         item.customName(Util.mm("<red>Głowa: <white>" + victim.getName() + " <gold>(" + total + ")"));
 
-        plugin.broadcast("<gold>💀 <white>" + killer.getName() + "<yellow> zabił <white>" + victim.getName()
+        plugin.broadcast("<gold>💀 <white>" + plugin.invis().label(killer) + "<yellow> zabił <white>" + plugin.invis().label(victim)
                 + "<yellow>, który miał zlecenie na <gold>" + total + " " + currency().name() + "<yellow>! Głowa leży na ziemi.");
         plugin.logs().log("bounty", killer.getName() + " zabił " + victim.getName() + " (zlecenie " + total + "); głowa wypadła");
     }
@@ -431,7 +431,7 @@ public class BountyManager implements Listener {
         }
         plugin.send(p, "<green>Odebrano nagrodę: <white>" + payout + " " + currency().name()
                 + (excluded > 0 ? " <gray>(bez Twoich własnych zleceń: " + excluded + ")" : ""));
-        plugin.broadcast("<gold>💰 <white>" + p.getName() + "<yellow> odebrał nagrodę za głowę <white>" + name
+        plugin.broadcast("<gold>💰 <white>" + plugin.invis().label(p) + "<yellow> odebrał nagrodę za głowę <white>" + name
                 + "<yellow>: <gold>" + payout + " " + currency().name());
         plugin.logs().log("bounty", p.getName() + " odebrał nagrodę za głowę " + name + ": " + payout + " " + currency().name());
     }

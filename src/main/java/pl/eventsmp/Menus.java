@@ -222,6 +222,8 @@ public final class Menus {
         s.add(Settings.cfgToggle(plugin, "invisibility.obfuscate-death", "Zamazuj nick przy śmierci", "W komunikatach o śmierci i zabójstwie"));
         s.add(Settings.cfgToggle(plugin, "invisibility.obfuscate-chat", "Zamazuj nick na czacie", "Wiadomości niewidzialnego"));
         s.add(Settings.cfgToggle(plugin, "invisibility.hide-join-quit", "Zamazuj nick wejście/wyjście", ""));
+        s.add(Settings.cfgToggle(plugin, "invisibility.anonymous-graves", "Anonimowy grób", "Hologram grobu bez nicku"));
+        s.add(Settings.cfgToggle(plugin, "invisibility.anonymous-announcements", "Anonimowe ogłoszenia", "Airdrop, zlecenia, boss bez nicku"));
         s.add(Settings.action(ic(Material.BOOK, "<yellow>Teraz ukryci: <white>" + plugin.invis().names().size(),
                 "<gray>Kliknij, aby wypisać na czacie"), e -> {
             if (plugin.invis().names().isEmpty()) plugin.send(p, "<gray>Nikt nie jest teraz niewidzialny.");

@@ -37,6 +37,7 @@ public class GraveManager implements Listener {
         public Material mat = Material.CHEST;
         public int xp;
         public UUID holo;
+        public boolean anon;
         public List<ItemStack> items = new ArrayList<>();
 
         public Location loc() {
@@ -76,6 +77,7 @@ public class GraveManager implements Listener {
                 g.z = c.getInt("z");
                 g.created = c.getLong("created");
                 g.xp = c.getInt("xp");
+                g.anon = c.getBoolean("anon", false);
                 Material m = Material.matchMaterial(c.getString("mat", "CHEST"));
                 g.mat = m == null ? Material.CHEST : m;
                 String h = c.getString("holo");
@@ -106,6 +108,7 @@ public class GraveManager implements Listener {
             y.set(p + "created", g.created);
             y.set(p + "mat", g.mat.name());
             y.set(p + "xp", g.xp);
+            y.set(p + "anon", g.anon);
             y.set(p + "holo", g.holo == null ? "" : g.holo.toString());
             List<String> items = new ArrayList<>();
             for (ItemStack it : g.items) items.add(Util.b64(it));
@@ -115,6 +118,10 @@ public class GraveManager implements Listener {
     }
 
     // ------------------------------------------------------------ API
+
+    private String label(Grave g) {
+        return g.anon ? "<obfuscated>XXXXXXXX</obfuscated>" : g.ownerName;
+    }
 
     public boolean has(Block b) {
         return byLoc.containsKey(Util.key(b));
@@ -169,6 +176,7 @@ public class GraveManager implements Listener {
         g.z = spot.getBlockZ();
         g.created = System.currentTimeMillis();
         g.mat = mat;
+        g.anon = plugin.invis().anonGrave(p);
         g.xp = xp;
         g.items = items;
         graves.put(g.id, g);
@@ -233,7 +241,7 @@ public class GraveManager implements Listener {
         long lock = plugin.getConfig().getLong("graves.owner-only-seconds", 300) * 1000L;
         long left = g.created + lock - System.currentTimeMillis();
         if (!owner && !admin && left > 0) {
-            plugin.send(p, "<red>Ten grób należy do <white>" + g.ownerName + "<red>. Otworzysz go za <white>"
+            plugin.send(p, "<red>Ten grób należy do <white>" + label(g) + "<red>. Otworzysz go za <white>"
                     + Util.dur(left / 1000) + "<red>.");
             return;
         }
@@ -242,7 +250,7 @@ public class GraveManager implements Listener {
         Location loc = g.loc();
         if (loc != null) loc.getBlock().setType(Material.AIR);
         remove(g);
-        plugin.send(p, "<green>Odebrano zawartość grobu" + (owner ? "." : " gracza <white>" + g.ownerName + "<green>."));
+        plugin.send(p, "<green>Odebrano zawartość grobu" + (owner ? "." : " gracza <white>" + label(g) + "<green>."));
         plugin.logs().log("grave", p.getName() + " otworzył grób gracza " + g.ownerName);
     }
 
@@ -305,7 +313,7 @@ public class GraveManager implements Listener {
                 removeHolo(g);
                 continue;
             }
-            StringBuilder sb = new StringBuilder("<gray>Grób <white>" + g.ownerName);
+            StringBuilder sb = new StringBuilder("<gray>Grób <white>" + label(g));
             if (life > 0) sb.append("<newline><yellow>").append(Util.dur((g.created + life - now) / 1000));
             if (lock > 0 && now - g.created < lock)
                 sb.append("<newline><red>🔒 ").append(Util.dur((g.created + lock - now) / 1000));

@@ -392,7 +392,7 @@ public class BossManager implements Listener {
         for (Map.Entry<UUID, Double> en : ranking) {
             if (i > 3) break;
             Player p = Bukkit.getPlayer(en.getKey());
-            String name = p != null ? p.getName() : plugin.stats().name(en.getKey());
+            String name = p != null ? plugin.invis().label(p) : plugin.stats().name(en.getKey());
             plugin.broadcast("<gray>  " + i + ". <white>" + name + " <gray>– " + Math.round(en.getValue()) + " obrażeń");
             i++;
         }

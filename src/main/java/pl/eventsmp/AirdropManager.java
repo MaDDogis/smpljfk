@@ -212,10 +212,10 @@ public class AirdropManager implements Listener {
         Drop d = dropAt(e.getInventory());
         if (d == null || d.claimedBy != null) return;
         if (!(e.getPlayer() instanceof Player p)) return;
-        d.claimedBy = p.getName();
+        d.claimedBy = plugin.invis().label(p);
         save();
         plugin.stats().add(p, "airdrops", 1);
-        plugin.broadcast("<gold>✦ <white>" + p.getName() + "<yellow> otworzył airdrop!");
+        plugin.broadcast("<gold>✦ <white>" + plugin.invis().label(p) + "<yellow> otworzył airdrop!");
         plugin.logs().log("airdrop", p.getName() + " otworzył airdrop na " + d.x + ", " + d.y + ", " + d.z);
     }
 
