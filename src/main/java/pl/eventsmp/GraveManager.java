@@ -141,6 +141,17 @@ public class GraveManager implements Listener {
         return s;
     }
 
+    /** Punkty XP wyliczone z poziomu i paska (getTotalExperience bywa nieaktualne po /xp, enchancie, kowadle). Wzór z wiki Minecrafta. */
+    static int xpPoints(Player p) {
+        int lvl = Math.max(0, p.getLevel());
+        double base;
+        int next;
+        if (lvl <= 16) { base = lvl * lvl + 6.0 * lvl; next = 2 * lvl + 7; }
+        else if (lvl <= 31) { base = 2.5 * lvl * lvl - 40.5 * lvl + 360; next = 5 * lvl - 38; }
+        else { base = 4.5 * lvl * lvl - 162.5 * lvl + 2220; next = 9 * lvl - 158; }
+        return (int) Math.round(base + Math.max(0f, Math.min(1f, p.getExp())) * next);
+    }
+
     // ------------------------------------------------------------ śmierć
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -153,14 +164,17 @@ public class GraveManager implements Listener {
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack s : e.getDrops()) if (s != null && !s.getType().isAir()) items.add(s.clone());
         boolean storeXp = c.getBoolean("graves.store-xp", true);
-        int xp = storeXp ? e.getDroppedExp() : 0;
+        int xp = storeXp ? (c.getBoolean("graves.xp-all", true) ? Math.max(xpPoints(p), e.getDroppedExp()) : e.getDroppedExp()) : 0;
         if (items.isEmpty() && xp <= 0) return;
 
         Location spot = findSpot(p.getLocation());
         if (spot == null) return; // nie udało się postawić grobu -> zwykły drop
 
         e.getDrops().clear();
-        if (storeXp) e.setDroppedExp(0);
+        if (storeXp) {
+            e.setDroppedExp(0);
+            e.setKeepLevel(false);
+        }
 
         Material mat = Material.matchMaterial(c.getString("graves.block", "CHEST"));
         if (mat == null || !mat.isBlock()) mat = Material.CHEST;
